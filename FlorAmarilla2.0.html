@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flor Animada con Texto</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow: hidden;
+    }
+    
+    .container {
+      text-align: center;
+      margin-bottom: 20px;
+      max-width: 400px;
+    }
+    
+    h1 {
+      color: #2E8B57;
+      margin-bottom: 10px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    p {
+      color: #556B2F;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+    
+    canvas { 
+      background: #ffffff; 
+      border-radius: 12px; 
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2); 
+    }
+    
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+    
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    
+    button:hover {
+      background: #388E3C;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Una flor para ti</h1>
+    <p>Como el girasol sigue al sol, esta flor se abre especialmente para ti. Cada pétalo representa un deseo de felicidad, y cada hoja un momento de crecimiento.</p>
+  </div>
+  
+  <canvas id="flowerCanvas" width="400" height="500"></canvas>
+  
+  <div class="controls">
+    <button id="restartBtn">Ver de nuevo</button>
+    <button id="pauseBtn">Pausar</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("flowerCanvas");
+    const ctx = canvas.getContext("2d");
+    const restartBtn = document.getElementById("restartBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+
+    const petals = 20;   // cantidad de pétalos
+    const petalSize = 100;
+    let progress = 0;    // cuánto se ha dibujado (0 → inicio, 1 → completo)
+    let frame = 0;
+    let animationId = null;
+    let isPaused = false;
+
+    function drawFlower(progress) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(canvas.width/2, canvas.height/2);
+
+      // Dibujar tallo con más detalle
+      if (progress > 0.1) {
+        const stemProgress = Math.min(1, progress / 0.3);
+        
+        // Tallo principal
+        ctx.fillStyle = "#228B22";
+        ctx.beginPath();
+        ctx.moveTo(-5, 40);
+        ctx.lineTo(5, 40);
+        ctx.lineTo(8, 240);
+        ctx.lineTo(-8, 240);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Hojas del tallo (aparecen progresivamente)
+        if (progress > 0.3) {
+          const leafProgress = Math.min(1, (progress - 0.3) / 0.2);
+          
+          // Hoja izquierda
+          ctx.save();
+          ctx.translate(-5, 120);
+          ctx.rotate(-Math.PI/4);
+          ctx.fillStyle = "#2E8B57";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 25 * leafProgress, 15 * leafProgress, 0, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Venas de la hoja izquierda
+          if (leafProgress > 0.5) {
+            ctx.strokeStyle = "#1c5d3a";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(20 * leafProgress, 0);
+            ctx.moveTo(0, 0);
+            ctx.lineTo(15 * leafProgress, -8 * leafProgress);
+            ctx.moveTo(0, 0);
+            ctx.lineTo(15 * leafProgress, 8 * leafProgress);
+            ctx.stroke();
+          }
+          ctx.restore();
+          
+          // Hoja derecha
+          ctx.save();
+          ctx.translate(5, 180);
+          ctx.rotate(Math.PI/4);
+          ctx.fillStyle = "#2E8B57";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 25 * leafProgress, 15 * leafProgress, 0, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Venas de la hoja derecha
+          if (leafProgress > 0.5) {
+            ctx.strokeStyle = "#1c5d3a";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(20 * leafProgress, 0);
+            ctx.moveTo(0, 0);
+            ctx.lineTo(15 * leafProgress, -8 * leafProgress);
+            ctx.moveTo(0, 0);
+            ctx.lineTo(15 * leafProgress, 8 * leafProgress);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      // Pétalos (animación uno a uno)
+      if (progress > 0.2) {
+        const petalProgress = Math.min(1, (progress - 0.2) / 0.5);
+        const maxPetals = Math.floor(petals * petalProgress);
+        
+        for (let i = 0; i < maxPetals; i++) {
+          ctx.save();
+          ctx.rotate(i * (Math.PI * 2 / petals));
+          
+          // Gradiente para los pétalos
+          const gradient = ctx.createRadialGradient(0, petalSize/2, 0, 0, petalSize/2, petalSize);
+          gradient.addColorStop(0, "#FFEB3B"); // Amarillo claro en el centro
+          gradient.addColorStop(1, "#FFC107"); // Amarillo oscuro en los bordes
+          
+          ctx.fillStyle = gradient;
+          ctx.beginPath();
+          
+          // Forma más realista para los pétalos
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(
+            -petalSize/2, petalSize/3,
+            -petalSize, petalSize,
+            0, petalSize*1.5
+          );
+          ctx.bezierCurveTo(
+            petalSize, petalSize,
+            petalSize/2, petalSize/3,
+            0, 0
+          );
+          
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Centro (aparece al final)
+      if (progress > 0.7) {
+        const centerProgress = Math.min(1, (progress - 0.7) / 0.3);
+        
+        // Círculo base
+        ctx.beginPath();
+        ctx.fillStyle = "#5a381e"; // marrón oscuro
+        ctx.arc(0, 0, 40 * centerProgress, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Texturizar el centro con semillas
+        if (centerProgress > 0.5) {
+          ctx.fillStyle = "#36200f";
+          for (let i = 0; i < 50; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const distance = Math.random() * 35 * centerProgress;
+            const x = Math.cos(angle) * distance;
+            const y = Math.sin(angle) * distance;
+            const size = 2 + Math.random() * 3;
+            
+            ctx.beginPath();
+            ctx.ellipse(x, y, size, size * 0.7, angle, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function animate() {
+      if (!isPaused) {
+        frame++;
+        progress = Math.min(frame/150, 1); // animación más lenta (150 frames)
+        drawFlower(progress);
+        
+        if (progress < 1) {
+          animationId = requestAnimationFrame(animate);
+        } else {
+          // Animación completada
+          addFinalTouch();
+        }
+      }
+    }
+
+    function addFinalTouch() {
+      ctx.save();
+      ctx.translate(canvas.width/2, canvas.height/2);
+      
+      // Añadir brillo al centro de la flor
+      const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 40);
+      gradient.addColorStop(0, "rgba(255, 255, 200, 0.6)");
+      gradient.addColorStop(1, "rgba(255, 255, 200, 0)");
+      
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(0, 0, 30, 0, Math.PI * 2);
+      ctx.fill();
+      
+      ctx.restore();
+    }
+
+    function startAnimation() {
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+      }
+      frame = 0;
+      progress = 0;
+      isPaused = false;
+      animate();
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? "Continuar" : "Pausar";
+      
+      if (!isPaused) {
+        animate();
+      }
+    }
+
+    // Event listeners para los botones
+    restartBtn.addEventListener("click", startAnimation);
+    pauseBtn.addEventListener("click", togglePause);
+
+    // Iniciar animación
+    startAnimation();
+  </script>
+</body>
+</html>

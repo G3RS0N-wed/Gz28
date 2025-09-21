@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flor Animada para Móviles</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #6dd5ed, #2193b0);
+            color: #2c3e50;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #2E8B57;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #34495e;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto;
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            touch-action: none;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button {
+            background: linear-gradient(to bottom, #2E8B57, #1F6B48);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            background: linear-gradient(to bottom, #3da76a, #2a8c5c);
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .instructions i {
+            color: #2E8B57;
+            margin-right: 5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #6dd5ed, #2193b0);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .touch-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(46, 139, 87, 0.9);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.05); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+
+        @media (max-height: 700px) {
+            .container {
+                transform: scale(0.9);
+            }
+        }
+
+        @media (max-width: 400px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            p {
+                font-size: 0.9rem;
+            }
+            
+            button {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Una flor para ti</h1>
+            <p>Como el girasol sigue al sol, esta flor se abre especialmente para ti. Cada pétalo representa un deseo de felicidad, y cada hoja un momento de crecimiento.Te quiero mon eres un pilar para mi en verdad abc me paso, pero quiero que sepas que te amo&#9829&#9829</p>
+        </header>
+        
+        <div class="canvas-container">
+            <canvas id="flowerCanvas"></canvas>
+            <div class="touch-hint">
+                <i class="fas fa-hand-point-up"></i> Toca para interactuar
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="restartBtn">
+                <i class="fas fa-redo"></i> Reiniciar
+            </button>
+            <button id="pauseBtn">
+                <i class="fas fa-pause"></i> Pausar
+            </button>
+            <button id="growBtn">
+                <i class="fas fa-seedling"></i> Hacer crecer
+            </button>
+        </div>
+        
+        <div class="instructions">
+            <p><i class="fas fa-lightbulb"></i> <strong>Consejo:</strong> Toca la pantalla para agregar mariposas alrededor de la flor</p>
+        </div>
+    </div>
+
+    <script>
+        // Configuración responsive del canvas
+        const canvas = document.getElementById('flowerCanvas');
+        const ctx = canvas.getContext('2d');
+        const progressBar = document.getElementById('progress');
+        const restartBtn = document.getElementById('restartBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const growBtn = document.getElementById('growBtn');
+        
+        // Ajustar tamaño del canvas para móviles
+        function resizeCanvas() {
+            const container = document.querySelector('.canvas-container');
+            const size = Math.min(container.offsetWidth, 500);
+            canvas.width = size;
+            canvas.height = size * 1.3;
+        }
+        
+        // Variables de animación
+        let progress = 0;
+        let animationId = null;
+        let isPaused = false;
+        let butterflies = [];
+        let lastTouchTime = 0;
+        
+        // Inicializar
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            startAnimation();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Agregar interactividad táctil
+            canvas.addEventListener('touchstart', handleTouch);
+            canvas.addEventListener('click', handleTouch);
+        });
+        
+        function handleTouch(e) {
+            e.preventDefault();
+            const now = Date.now();
+            if (now - lastTouchTime < 300) return; // Evitar toques múltiples rápidos
+            
+            lastTouchTime = now;
+            
+            // Obtener posición del toque/clic
+            const rect = canvas.getBoundingClientRect();
+            let x, y;
+            
+            if (e.type === 'touchstart') {
+                x = e.touches[0].clientX - rect.left;
+                y = e.touches[0].clientY - rect.top;
+            } else {
+                x = e.clientX - rect.left;
+                y = e.clientY - rect.top;
+            }
+            
+            // Agregar mariposa en la posición del toque
+            addButterfly(x, y);
+        }
+        
+        function addButterfly(x, y) {
+            butterflies.push({
+                x: x,
+                y: y,
+                size: 5 + Math.random() * 8,
+                speed: 0.5 + Math.random() * 1.5,
+                angle: Math.random() * Math.PI * 2,
+                color: `hsl(${Math.random() * 360}, 80%, 60%)`,
+                wingAngle: 0,
+                wingSpeed: 0.1 + Math.random() * 0.2
+            });
+        }
+        
+        function drawFlower(progress) {
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerX = width / 2;
+            const centerY = height / 2 - height * 0.1;
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dibujar cielo de fondo
+            const gradient = ctx.createLinearGradient(0, 0, 0, height);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(1, '#E0F7FA');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+            
+            // Dibujar tallo
+            const stemProgress = Math.min(1, progress / 0.3);
+            if (stemProgress > 0) {
+                ctx.fillStyle = '#228B22';
+                ctx.beginPath();
+                ctx.moveTo(centerX - width * 0.02, centerY + height * 0.05);
+                ctx.lineTo(centerX + width * 0.02, centerY + height * 0.05);
+                ctx.lineTo(centerX + width * 0.015, centerY + height * 0.4);
+                ctx.lineTo(centerX - width * 0.015, centerY + height * 0.4);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Hojas
+                if (progress > 0.3) {
+                    const leafProgress = Math.min(1, (progress - 0.3) / 0.2);
+                    
+                    // Hoja izquierda
+                    ctx.save();
+                    ctx.translate(centerX - width * 0.02, centerY + height * 0.15);
+                    ctx.rotate(-Math.PI/4);
+                    ctx.fillStyle = '#2E8B57';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, width * 0.06 * leafProgress, width * 0.03 * leafProgress, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Venas de la hoja
+                    if (leafProgress > 0.5) {
+                        ctx.strokeStyle = '#1c5d3a';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(width * 0.05 * leafProgress, 0);
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(width * 0.04 * leafProgress, -width * 0.015 * leafProgress);
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(width * 0.04 * leafProgress, width * 0.015 * leafProgress);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                    
+                    // Hoja derecha
+                    ctx.save();
+                    ctx.translate(centerX + width * 0.02, centerY + height * 0.25);
+                    ctx.rotate(Math.PI/4);
+                    ctx.fillStyle = '#2E8B57';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, width * 0.06 * leafProgress, width * 0.03 * leafProgress, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Venas de la hoja
+                    if (leafProgress > 0.5) {
+                        ctx.strokeStyle = '#1c5d3a';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(width * 0.05 * leafProgress, 0);
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(width * 0.04 * leafProgress, -width * 0.015 * leafProgress);
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(width * 0.04 * leafProgress, width * 0.015 * leafProgress);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+            }
+            
+            // Pétalos
+            if (progress > 0.2) {
+                const petalProgress = Math.min(1, (progress - 0.2) / 0.5);
+                const petals = 15;
+                const maxPetals = Math.floor(petals * petalProgress);
+                
+                for (let i = 0; i < maxPetals; i++) {
+                    ctx.save();
+                    ctx.translate(centerX, centerY);
+                    ctx.rotate(i * (Math.PI * 2 / petals));
+                    
+                    // Gradiente para los pétalos
+                    const gradient = ctx.createRadialGradient(0, width * 0.12, 0, 0, width * 0.12, width * 0.15);
+                    gradient.addColorStop(0, '#FFEB3B');
+                    gradient.addColorStop(1, '#FFC107');
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    
+                    // Forma del pétalo
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(
+                        -width * 0.08, width * 0.04,
+                        -width * 0.15, width * 0.12,
+                        0, width * 0.25
+                    );
+                    ctx.bezierCurveTo(
+                        width * 0.15, width * 0.12,
+                        width * 0.08, width * 0.04,
+                        0, 0
+                    );
+                    
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+            
+            // Centro de la flor
+            if (progress > 0.7) {
+                const centerProgress = Math.min(1, (progress - 0.7) / 0.3);
+                
+                // Círculo base
+                ctx.beginPath();
+                ctx.fillStyle = '#5a381e';
+                ctx.arc(centerX, centerY, width * 0.08 * centerProgress, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Texturizar el centro
+                if (centerProgress > 0.5) {
+                    ctx.fillStyle = '#36200f';
+                    for (let i = 0; i < 30; i++) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const distance = Math.random() * width * 0.07 * centerProgress;
+                        const x = centerX + Math.cos(angle) * distance;
+                        const y = centerY + Math.sin(angle) * distance;
+                        const size = 1 + Math.random() * 2;
+                        
+                        ctx.beginPath();
+                        ctx.ellipse(x, y, size, size * 0.7, angle, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                
+                // Brillo del centro
+                if (centerProgress > 0.8) {
+                    const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, width * 0.08);
+                    gradient.addColorStop(0, 'rgba(255, 255, 200, 0.6)');
+                    gradient.addColorStop(1, 'rgba(255, 255, 200, 0)');
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, width * 0.06, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            
+            // Dibujar mariposas
+            drawButterflies();
+        }
+        
+        function drawButterflies() {
+            butterflies.forEach(butterfly => {
+                // Actualizar posición y ángulo de alas
+                butterfly.x += Math.cos(butterfly.angle) * butterfly.speed;
+                butterfly.y += Math.sin(butterfly.angle) * butterfly.speed;
+                butterfly.wingAngle += butterfly.wingSpeed;
+                
+                // Rebotar en los bordes
+                if (butterfly.x < 0 || butterfly.x > canvas.width) {
+                    butterfly.angle = Math.PI - butterfly.angle;
+                }
+                if (butterfly.y < 0 || butterfly.y > canvas.height) {
+                    butterfly.angle = -butterfly.angle;
+                }
+                
+                // Dibujar mariposa
+                ctx.save();
+                ctx.translate(butterfly.x, butterfly.y);
+                
+                // Cuerpo
+                ctx.fillStyle = '#333';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, butterfly.size * 0.2, butterfly.size * 0.4, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Alas
+                ctx.fillStyle = butterfly.color;
+                
+                // Ala superior izquierda
+                ctx.save();
+                ctx.rotate(Math.sin(butterfly.wingAngle) * 0.3);
+                ctx.beginPath();
+                ctx.ellipse(-butterfly.size * 0.4, -butterfly.size * 0.2, butterfly.size * 0.5, butterfly.size * 0.3, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                
+                // Ala superior derecha
+                ctx.save();
+                ctx.rotate(-Math.sin(butterfly.wingAngle) * 0.3);
+                ctx.beginPath();
+                ctx.ellipse(butterfly.size * 0.4, -butterfly.size * 0.2, butterfly.size * 0.5, butterfly.size * 0.3, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                
+                // Ala inferior izquierda
+                ctx.save();
+                ctx.rotate(Math.sin(butterfly.wingAngle + 0.5) * 0.3);
+                ctx.beginPath();
+                ctx.ellipse(-butterfly.size * 0.3, butterfly.size * 0.2, butterfly.size * 0.4, butterfly.size * 0.25, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                
+                // Ala inferior derecha
+                ctx.save();
+                ctx.rotate(-Math.sin(butterfly.wingAngle + 0.5) * 0.3);
+                ctx.beginPath();
+                ctx.ellipse(butterfly.size * 0.3, butterfly.size * 0.2, butterfly.size * 0.4, butterfly.size * 0.25, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                
+                ctx.restore();
+            });
+        }
+        
+        function animate() {
+            if (!isPaused) {
+                progress += 0.005;
+                if (progress > 1) progress = 1;
+                
+                drawFlower(progress);
+                progressBar.style.width = (progress * 100) + '%';
+                
+                if (progress < 1) {
+                    animationId = requestAnimationFrame(animate);
+                }
+            }
+        }
+        
+        function startAnimation() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+            progress = 0;
+            isPaused = false;
+            pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pausar';
+            animate();
+        }
+        
+        function togglePause() {
+            isPaused = !isPaused;
+            pauseBtn.innerHTML = isPaused ? 
+                '<i class="fas fa-play"></i> Continuar' : 
+                '<i class="fas fa-pause"></i> Pausar';
+            
+            if (!isPaused) {
+                animate();
+            }
+        }
+        
+        function growFlower() {
+            if (progress < 1) {
+                progress += 0.05;
+                if (progress > 1) progress = 1;
+                drawFlower(progress);
+                progressBar.style.width = (progress * 100) + '%';
+            }
+        }
+        
+        // Event listeners
+        restartBtn.addEventListener('click', startAnimation);
+        pauseBtn.addEventListener('click', togglePause);
+        growBtn.addEventListener('click', growFlower);
+        
+        // Iniciar animación
+        startAnimation();
+    </script>
+</body>
+</html>
